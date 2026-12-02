@@ -1,0 +1,1086 @@
+Table users [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(150) [ not null ]
+	email varchar(150) [ not null, unique ]
+	password varchar(255) [ not null ]
+	phone varchar(30)
+	status varchar(20) [ not null, default: 'active' ]
+	email_verified_at datetime
+	phone_verified_at datetime
+	remember_token varchar(100)
+	created_at datetime
+	updated_at datetime
+}
+
+Table roles [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(100) [ not null ]
+	slug varchar(100) [ not null, unique ]
+	description text
+	created_at datetime
+	updated_at datetime
+}
+
+Table permissions [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(100) [ not null ]
+	slug varchar(150) [ not null, unique ]
+	description text
+	created_at datetime
+	updated_at datetime
+}
+
+Table user_roles [headercolor: #175e7a] {
+	user_id bigint [ pk, not null ]
+	role_id bigint [ pk, not null ]
+	assigned_at datetime
+}
+
+Table role_permissions [headercolor: #175e7a] {
+	role_id bigint [ pk, not null ]
+	permission_id bigint [ pk, not null ]
+}
+
+Table user_sessions [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	user_id bigint [ not null ]
+	token_hash varchar(255) [ not null, unique ]
+	ip_address varchar(45)
+	user_agent text
+	last_activity datetime
+	expires_at datetime
+	created_at datetime
+}
+
+Table auth_tokens [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	user_id bigint [ not null ]
+	token_type varchar(30) [ not null ]
+	token_hash varchar(255) [ not null, unique ]
+	expires_at datetime [ not null ]
+	used_at datetime
+	created_at datetime
+}
+
+Table partners [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	partner_code varchar(50) [ not null, unique ]
+	name varchar(150) [ not null ]
+	partner_type varchar(30) [ not null ]
+	phone varchar(30)
+	email varchar(150)
+	commission_type varchar(20)
+	commission_value decimal(15,2) [ not null, default: 0 ]
+	status varchar(20) [ not null, default: 'active' ]
+	notes text
+	created_at datetime
+	updated_at datetime
+}
+
+Table customers [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	user_id bigint [ unique ]
+	partner_id bigint
+	customer_code varchar(50) [ not null, unique ]
+	name varchar(150) [ not null ]
+	customer_type varchar(30) [ not null ]
+	identity_no varchar(100)
+	tax_no varchar(50)
+	email varchar(150)
+	phone varchar(30)
+	credit_balance decimal(15,2) [ not null, default: 0 ]
+	status varchar(30) [ not null, default: 'active' ]
+	notes text
+	created_at datetime
+	updated_at datetime
+	deleted_at datetime
+}
+
+Table customer_contacts [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	customer_id bigint [ not null ]
+	contact_type varchar(30) [ not null ]
+	contact_value varchar(255) [ not null ]
+	is_primary boolean [ not null, default: false ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table customer_addresses [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	customer_id bigint [ not null ]
+	label varchar(100)
+	recipient_name varchar(150)
+	address_line text [ not null ]
+	village varchar(100)
+	district varchar(100)
+	city varchar(100)
+	province varchar(100)
+	postal_code varchar(20)
+	latitude decimal(10,7)
+	longitude decimal(10,7)
+	is_primary boolean [ not null, default: false ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table leads [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	lead_code varchar(50) [ not null, unique ]
+	name varchar(150) [ not null ]
+	phone varchar(30)
+	email varchar(150)
+	source varchar(50)
+	status varchar(30) [ not null, default: 'new' ]
+	assigned_sales_id bigint
+	partner_id bigint
+	converted_customer_id bigint
+	notes text
+	created_at datetime
+	updated_at datetime
+}
+
+Table sales_activities [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	lead_id bigint
+	customer_id bigint
+	user_id bigint [ not null ]
+	activity_type varchar(50) [ not null ]
+	subject varchar(200)
+	notes text
+	next_follow_up_at datetime
+	created_at datetime
+}
+
+Table service_plans [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	plan_code varchar(50) [ not null, unique ]
+	name varchar(150) [ not null ]
+	description text
+	speed_down_mbps decimal(10,2) [ not null ]
+	speed_up_mbps decimal(10,2) [ not null ]
+	radius_profile varchar(100)
+	isolated_radius_profile varchar(100)
+	price decimal(15,2) [ not null ]
+	tax_included boolean [ not null, default: false ]
+	billing_cycle_days int [ not null, default: 30 ]
+	grace_period_days int [ not null, default: 3 ]
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table subscriptions [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	subscription_code varchar(50) [ not null, unique ]
+	customer_id bigint [ not null ]
+	service_plan_id bigint [ not null ]
+	service_address_id bigint [ not null ]
+	distribution_point_id bigint
+	partner_id bigint
+	status varchar(30) [ not null, default: 'pending' ]
+	start_date date
+	end_date date
+	next_billing_at datetime
+	suspended_at datetime
+	installation_fee decimal(15,2) [ not null, default: 0 ]
+	notes text
+	created_at datetime
+	updated_at datetime
+}
+
+Table subscription_status_histories [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	subscription_id bigint [ not null ]
+	old_status varchar(30)
+	new_status varchar(30) [ not null ]
+	changed_by bigint
+	reason text
+	created_at datetime
+}
+
+Table billing_cycles [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(100) [ not null ]
+	period_start date [ not null ]
+	period_end date [ not null ]
+	due_day int [ not null ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table invoices [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	invoice_number varchar(100) [ not null, unique ]
+	customer_id bigint [ not null ]
+	subscription_id bigint
+	billing_cycle_id bigint
+	issue_date date [ not null ]
+	due_date date [ not null ]
+	subtotal decimal(15,2) [ not null ]
+	tax_amount decimal(15,2) [ not null, default: 0 ]
+	discount_amount decimal(15,2) [ not null, default: 0 ]
+	credit_applied decimal(15,2) [ not null, default: 0 ]
+	total decimal(15,2) [ not null ]
+	paid_amount decimal(15,2) [ not null, default: 0 ]
+	status varchar(30) [ not null, default: 'unpaid' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table invoice_items [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	invoice_id bigint [ not null ]
+	item_type varchar(30) [ not null, default: 'subscription' ]
+	reference_type varchar(50)
+	reference_id bigint
+	description varchar(255) [ not null ]
+	quantity decimal(12,2) [ not null, default: 1 ]
+	unit_price decimal(15,2) [ not null ]
+	total decimal(15,2) [ not null ]
+	created_at datetime
+
+	indexes {
+		(reference_type, reference_id)
+	}
+}
+
+Table payment_methods [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	provider_id bigint
+	code varchar(50) [ not null, unique ]
+	name varchar(100) [ not null ]
+	type varchar(30) [ not null ]
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table payments [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	invoice_id bigint [ not null ]
+	payment_method_id bigint [ not null ]
+	collected_by bigint
+	verified_by bigint
+	payment_reference varchar(150)
+	amount decimal(15,2) [ not null ]
+	paid_at datetime
+	verified_at datetime
+	status varchar(30) [ not null, default: 'pending' ]
+	notes text
+	created_at datetime
+	updated_at datetime
+}
+
+Table payment_transactions [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	payment_id bigint [ not null ]
+	provider_id bigint
+	external_transaction_id varchar(150)
+	transaction_type varchar(50)
+	request_payload json
+	response_payload json
+	status varchar(30) [ not null ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table ticket_categories [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(100) [ not null ]
+	description text
+	created_at datetime
+}
+
+Table tickets [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ticket_number varchar(100) [ not null, unique ]
+	customer_id bigint [ not null ]
+	subscription_id bigint
+	category_id bigint
+	created_by bigint
+	subject varchar(200) [ not null ]
+	description text
+	priority varchar(20) [ not null, default: 'medium' ]
+	status varchar(30) [ not null, default: 'open' ]
+	resolved_at datetime
+	created_at datetime
+	updated_at datetime
+}
+
+Table ticket_messages [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ticket_id bigint [ not null ]
+	user_id bigint
+	sender_type varchar(20) [ not null, default: 'user' ]
+	message text [ not null ]
+	is_internal boolean [ not null, default: false ]
+	created_at datetime
+}
+
+Table ticket_assignments [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ticket_id bigint [ not null ]
+	assigned_to bigint [ not null ]
+	assigned_by bigint
+	assigned_at datetime
+	unassigned_at datetime
+}
+
+Table ticket_attachments [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ticket_id bigint [ not null ]
+	message_id bigint
+	file_name varchar(255) [ not null ]
+	file_path varchar(500) [ not null ]
+	mime_type varchar(100)
+	file_size bigint
+	created_at datetime
+}
+
+Table work_orders [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ticket_id bigint
+	subscription_id bigint
+	assigned_to bigint [ not null ]
+	partner_id bigint
+	work_order_number varchar(100) [ not null, unique ]
+	description text
+	status varchar(30) [ not null, default: 'pending' ]
+	scheduled_at datetime
+	started_at datetime
+	completed_at datetime
+	result_notes text
+	created_at datetime
+	updated_at datetime
+}
+
+Table work_order_materials [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	work_order_id bigint [ not null ]
+	product_id bigint [ not null ]
+	equipment_id bigint
+	quantity decimal(12,2) [ not null ]
+	notes text
+	created_at datetime
+}
+
+Table product_categories [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(100) [ not null ]
+	description text
+	created_at datetime
+	updated_at datetime
+}
+
+Table products [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	category_id bigint
+	sku varchar(100) [ not null, unique ]
+	name varchar(150) [ not null ]
+	description text
+	unit varchar(30)
+	is_serialized boolean [ not null, default: false ]
+	purchase_price decimal(15,2) [ not null, default: 0 ]
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table warehouses [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	name varchar(150) [ not null ]
+	address text
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table inventory_stocks [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	product_id bigint [ not null ]
+	warehouse_id bigint [ not null ]
+	quantity decimal(12,2) [ not null, default: 0 ]
+	updated_at datetime
+
+	indexes {
+		(product_id, warehouse_id) [ unique ]
+	}
+}
+
+Table stock_movements [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	product_id bigint [ not null ]
+	warehouse_id bigint [ not null ]
+	movement_type varchar(30) [ not null ]
+	quantity decimal(12,2) [ not null ]
+	reference_type varchar(50)
+	reference_id bigint
+	notes text
+	created_by bigint
+	created_at datetime
+
+	indexes {
+		(reference_type, reference_id)
+	}
+}
+
+Table equipment [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	product_id bigint [ not null ]
+	warehouse_id bigint
+	serial_number varchar(150) [ unique ]
+	mac_address varchar(50) [ unique ]
+	status varchar(30) [ not null, default: 'available' ]
+	purchase_date date
+	warranty_until date
+	created_at datetime
+	updated_at datetime
+}
+
+Table equipment_assignments [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	equipment_id bigint [ not null ]
+	customer_id bigint
+	user_id bigint
+	network_site_id bigint
+	assigned_at datetime [ not null ]
+	returned_at datetime
+	notes text
+	created_at datetime
+}
+
+Table network_sites [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	site_code varchar(50) [ not null, unique ]
+	name varchar(150) [ not null ]
+	address text
+	latitude decimal(10,7)
+	longitude decimal(10,7)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table nas_devices [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	network_site_id bigint
+	equipment_id bigint [ unique ]
+	name varchar(150) [ not null ]
+	ip_address varchar(45) [ not null ]
+	vendor varchar(100)
+	secret_reference varchar(255)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table olt_devices [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	network_site_id bigint [ not null ]
+	equipment_id bigint [ unique ]
+	name varchar(150) [ not null ]
+	vendor varchar(100)
+	model varchar(100)
+	management_ip varchar(45)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table pon_ports [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	olt_device_id bigint [ not null ]
+	port_number varchar(50) [ not null ]
+	technology varchar(30)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+
+	indexes {
+		(olt_device_id, port_number) [ unique ]
+	}
+}
+
+Table distribution_points [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	code varchar(50) [ not null, unique ]
+	name varchar(150) [ not null ]
+	point_type varchar(20) [ not null ]
+	parent_id bigint
+	pon_port_id bigint
+	address text
+	latitude decimal(10,7)
+	longitude decimal(10,7)
+	total_ports int [ not null, default: 8 ]
+	used_ports int [ not null, default: 0 ]
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table ont_devices [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	pon_port_id bigint
+	distribution_point_id bigint
+	equipment_id bigint [ unique ]
+	customer_id bigint
+	subscription_id bigint
+	genieacs_device_id varchar(150) [ unique ]
+	serial_number varchar(150) [ not null, unique ]
+	mac_address varchar(50)
+	model varchar(100)
+	status varchar(30) [ not null, default: 'offline' ]
+	last_seen_at datetime
+	created_at datetime
+	updated_at datetime
+}
+
+Table ip_pools [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	nas_device_id bigint
+	name varchar(100) [ not null ]
+	start_ip varchar(45) [ not null ]
+	end_ip varchar(45) [ not null ]
+	gateway varchar(45)
+	subnet_mask varchar(45)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table ip_addresses [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ip_pool_id bigint [ not null ]
+	subscription_id bigint
+	ont_device_id bigint
+	ip_address varchar(45) [ not null, unique ]
+	status varchar(20) [ not null, default: 'available' ]
+	assigned_at datetime
+	released_at datetime
+	created_at datetime
+	updated_at datetime
+}
+
+Table radius_accounts [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	subscription_id bigint [ not null, unique ]
+	username varchar(150) [ not null, unique ]
+	password_hash varchar(255)
+	active_profile varchar(100)
+	service_type varchar(50)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table radius_sessions [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	radius_account_id bigint [ not null ]
+	nas_device_id bigint [ not null ]
+	session_id varchar(150) [ not null ]
+	framed_ip varchar(45)
+	calling_station_id varchar(100)
+	started_at datetime
+	stopped_at datetime
+	terminate_cause varchar(100)
+	created_at datetime
+
+	indexes {
+		(nas_device_id, session_id) [ unique ]
+	}
+}
+
+Table radius_accounting [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	radius_session_id bigint [ not null ]
+	input_octets bigint [ not null, default: 0 ]
+	output_octets bigint [ not null, default: 0 ]
+	session_time bigint [ not null, default: 0 ]
+	event_type varchar(50)
+	event_at datetime
+	raw_attributes json
+	created_at datetime
+}
+
+Table network_events [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	device_type varchar(50) [ not null ]
+	device_id bigint [ not null ]
+	event_type varchar(100) [ not null ]
+	severity varchar(20) [ not null ]
+	description text
+	event_data json
+	occurred_at datetime
+	created_at datetime
+
+	indexes {
+		(device_type, device_id, occurred_at)
+	}
+}
+
+Table provisioning_jobs [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	subscription_id bigint [ not null ]
+	ont_device_id bigint
+	job_type varchar(50) [ not null ]
+	status varchar(30) [ not null, default: 'pending' ]
+	requested_by bigint
+	scheduled_at datetime
+	started_at datetime
+	completed_at datetime
+	error_message text
+	created_at datetime
+	updated_at datetime
+}
+
+Table provisioning_logs [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	provisioning_job_id bigint [ not null ]
+	log_level varchar(20) [ not null ]
+	message text [ not null ]
+	created_at datetime
+}
+
+Table device_configurations [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	ont_device_id bigint [ not null ]
+	config_key varchar(150) [ not null ]
+	config_value text
+	version int [ not null, default: 1 ]
+	is_active boolean [ not null, default: true ]
+	created_at datetime
+	updated_at datetime
+
+	indexes {
+		(ont_device_id, config_key, version) [ unique ]
+	}
+}
+
+Table device_config_logs [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	configuration_id bigint [ not null ]
+	changed_by bigint
+	source varchar(30) [ not null, default: 'manual' ]
+	old_value text
+	new_value text
+	change_reason text
+	created_at datetime
+}
+
+Table integration_providers [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	provider_name varchar(150) [ not null ]
+	provider_type varchar(50) [ not null ]
+	base_url varchar(500)
+	configuration json
+	credential_reference varchar(255)
+	status varchar(20) [ not null, default: 'active' ]
+	created_at datetime
+	updated_at datetime
+}
+
+Table webhook_events [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	provider_id bigint [ not null ]
+	event_id varchar(150)
+	event_type varchar(100)
+	payload json
+	processing_status varchar(30) [ not null, default: 'pending' ]
+	received_at datetime
+	processed_at datetime
+	created_at datetime
+
+	indexes {
+		(provider_id, event_id) [ unique ]
+	}
+}
+
+Table notifications [headercolor: #175e7a] {
+	id bigint [ pk, increment ]
+	user_id bigint
+	customer_id bigint
+	channel varchar(30) [ not null ]
+	destination varchar(255) [ not null ]
+	subject varchar(255)
+	message text [ not null ]
+	status varchar(30) [ not null, default: 'pending' ]
+	sent_at datetime
+	created_at datetime
+	updated_at datetime
+}
+
+Ref fk_user_roles_user_id_users {
+	user_roles.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_user_roles_role_id_roles {
+	user_roles.role_id > roles.id [ delete: no action, update: no action ]
+}
+
+Ref fk_role_permissions_role_id_roles {
+	role_permissions.role_id > roles.id [ delete: no action, update: no action ]
+}
+
+Ref fk_role_permissions_permission_id_permissions {
+	role_permissions.permission_id > permissions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_user_sessions_user_id_users {
+	user_sessions.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_auth_tokens_user_id_users {
+	auth_tokens.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_customers_user_id_users {
+	customers.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_customers_partner_id_partners {
+	customers.partner_id > partners.id [ delete: no action, update: no action ]
+}
+
+Ref fk_customer_contacts_customer_id_customers {
+	customer_contacts.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_customer_addresses_customer_id_customers {
+	customer_addresses.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_leads_assigned_sales_id_users {
+	leads.assigned_sales_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_leads_partner_id_partners {
+	leads.partner_id > partners.id [ delete: no action, update: no action ]
+}
+
+Ref fk_leads_converted_customer_id_customers {
+	leads.converted_customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_sales_activities_lead_id_leads {
+	sales_activities.lead_id > leads.id [ delete: no action, update: no action ]
+}
+
+Ref fk_sales_activities_customer_id_customers {
+	sales_activities.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_sales_activities_user_id_users {
+	sales_activities.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscriptions_customer_id_customers {
+	subscriptions.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscriptions_service_plan_id_service_plans {
+	subscriptions.service_plan_id > service_plans.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscriptions_service_address_id_customer_addresses {
+	subscriptions.service_address_id > customer_addresses.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscriptions_distribution_point_id_distribution_points {
+	subscriptions.distribution_point_id > distribution_points.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscriptions_partner_id_partners {
+	subscriptions.partner_id > partners.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscription_status_histories_subscription_id_subscriptions {
+	subscription_status_histories.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_subscription_status_histories_changed_by_users {
+	subscription_status_histories.changed_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_invoices_customer_id_customers {
+	invoices.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_invoices_subscription_id_subscriptions {
+	invoices.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_invoices_billing_cycle_id_billing_cycles {
+	invoices.billing_cycle_id > billing_cycles.id [ delete: no action, update: no action ]
+}
+
+Ref fk_invoice_items_invoice_id_invoices {
+	invoice_items.invoice_id > invoices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payment_methods_provider_id_integration_providers {
+	payment_methods.provider_id > integration_providers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payments_invoice_id_invoices {
+	payments.invoice_id > invoices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payments_payment_method_id_payment_methods {
+	payments.payment_method_id > payment_methods.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payments_collected_by_users {
+	payments.collected_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payments_verified_by_users {
+	payments.verified_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payment_transactions_payment_id_payments {
+	payment_transactions.payment_id > payments.id [ delete: no action, update: no action ]
+}
+
+Ref fk_payment_transactions_provider_id_integration_providers {
+	payment_transactions.provider_id > integration_providers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_tickets_customer_id_customers {
+	tickets.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_tickets_subscription_id_subscriptions {
+	tickets.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_tickets_category_id_ticket_categories {
+	tickets.category_id > ticket_categories.id [ delete: no action, update: no action ]
+}
+
+Ref fk_tickets_created_by_users {
+	tickets.created_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_messages_ticket_id_tickets {
+	ticket_messages.ticket_id > tickets.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_messages_user_id_users {
+	ticket_messages.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_assignments_ticket_id_tickets {
+	ticket_assignments.ticket_id > tickets.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_assignments_assigned_to_users {
+	ticket_assignments.assigned_to > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_assignments_assigned_by_users {
+	ticket_assignments.assigned_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_attachments_ticket_id_tickets {
+	ticket_attachments.ticket_id > tickets.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ticket_attachments_message_id_ticket_messages {
+	ticket_attachments.message_id > ticket_messages.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_orders_ticket_id_tickets {
+	work_orders.ticket_id > tickets.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_orders_subscription_id_subscriptions {
+	work_orders.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_orders_assigned_to_users {
+	work_orders.assigned_to > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_orders_partner_id_partners {
+	work_orders.partner_id > partners.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_order_materials_work_order_id_work_orders {
+	work_order_materials.work_order_id > work_orders.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_order_materials_product_id_products {
+	work_order_materials.product_id > products.id [ delete: no action, update: no action ]
+}
+
+Ref fk_work_order_materials_equipment_id_equipment {
+	work_order_materials.equipment_id > equipment.id [ delete: no action, update: no action ]
+}
+
+Ref fk_products_category_id_product_categories {
+	products.category_id > product_categories.id [ delete: no action, update: no action ]
+}
+
+Ref fk_inventory_stocks_product_id_products {
+	inventory_stocks.product_id > products.id [ delete: no action, update: no action ]
+}
+
+Ref fk_inventory_stocks_warehouse_id_warehouses {
+	inventory_stocks.warehouse_id > warehouses.id [ delete: no action, update: no action ]
+}
+
+Ref fk_stock_movements_product_id_products {
+	stock_movements.product_id > products.id [ delete: no action, update: no action ]
+}
+
+Ref fk_stock_movements_warehouse_id_warehouses {
+	stock_movements.warehouse_id > warehouses.id [ delete: no action, update: no action ]
+}
+
+Ref fk_stock_movements_created_by_users {
+	stock_movements.created_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_equipment_product_id_products {
+	equipment.product_id > products.id [ delete: no action, update: no action ]
+}
+
+Ref fk_equipment_warehouse_id_warehouses {
+	equipment.warehouse_id > warehouses.id [ delete: no action, update: no action ]
+}
+
+Ref fk_equipment_assignments_equipment_id_equipment {
+	equipment_assignments.equipment_id > equipment.id [ delete: no action, update: no action ]
+}
+
+Ref fk_equipment_assignments_customer_id_customers {
+	equipment_assignments.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_equipment_assignments_user_id_users {
+	equipment_assignments.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_equipment_assignments_network_site_id_network_sites {
+	equipment_assignments.network_site_id > network_sites.id [ delete: no action, update: no action ]
+}
+
+Ref fk_nas_devices_network_site_id_network_sites {
+	nas_devices.network_site_id > network_sites.id [ delete: no action, update: no action ]
+}
+
+Ref fk_nas_devices_equipment_id_equipment {
+	nas_devices.equipment_id > equipment.id [ delete: no action, update: no action ]
+}
+
+Ref fk_olt_devices_network_site_id_network_sites {
+	olt_devices.network_site_id > network_sites.id [ delete: no action, update: no action ]
+}
+
+Ref fk_olt_devices_equipment_id_equipment {
+	olt_devices.equipment_id > equipment.id [ delete: no action, update: no action ]
+}
+
+Ref fk_pon_ports_olt_device_id_olt_devices {
+	pon_ports.olt_device_id > olt_devices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_distribution_points_parent_id_distribution_points {
+	distribution_points.parent_id > distribution_points.id [ delete: no action, update: no action ]
+}
+
+Ref fk_distribution_points_pon_port_id_pon_ports {
+	distribution_points.pon_port_id > pon_ports.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ont_devices_pon_port_id_pon_ports {
+	ont_devices.pon_port_id > pon_ports.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ont_devices_distribution_point_id_distribution_points {
+	ont_devices.distribution_point_id > distribution_points.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ont_devices_equipment_id_equipment {
+	ont_devices.equipment_id > equipment.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ont_devices_customer_id_customers {
+	ont_devices.customer_id > customers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ont_devices_subscription_id_subscriptions {
+	ont_devices.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ip_pools_nas_device_id_nas_devices {
+	ip_pools.nas_device_id > nas_devices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ip_addresses_ip_pool_id_ip_pools {
+	ip_addresses.ip_pool_id > ip_pools.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ip_addresses_subscription_id_subscriptions {
+	ip_addresses.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_ip_addresses_ont_device_id_ont_devices {
+	ip_addresses.ont_device_id > ont_devices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_radius_accounts_subscription_id_subscriptions {
+	radius_accounts.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_radius_sessions_radius_account_id_radius_accounts {
+	radius_sessions.radius_account_id > radius_accounts.id [ delete: no action, update: no action ]
+}
+
+Ref fk_radius_sessions_nas_device_id_nas_devices {
+	radius_sessions.nas_device_id > nas_devices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_radius_accounting_radius_session_id_radius_sessions {
+	radius_accounting.radius_session_id > radius_sessions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_provisioning_jobs_subscription_id_subscriptions {
+	provisioning_jobs.subscription_id > subscriptions.id [ delete: no action, update: no action ]
+}
+
+Ref fk_provisioning_jobs_ont_device_id_ont_devices {
+	provisioning_jobs.ont_device_id > ont_devices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_provisioning_jobs_requested_by_users {
+	provisioning_jobs.requested_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_provisioning_logs_provisioning_job_id_provisioning_jobs {
+	provisioning_logs.provisioning_job_id > provisioning_jobs.id [ delete: no action, update: no action ]
+}
+
+Ref fk_device_configurations_ont_device_id_ont_devices {
+	device_configurations.ont_device_id > ont_devices.id [ delete: no action, update: no action ]
+}
+
+Ref fk_device_config_logs_configuration_id_device_configurations {
+	device_config_logs.configuration_id > device_configurations.id [ delete: no action, update: no action ]
+}
+
+Ref fk_device_config_logs_changed_by_users {
+	device_config_logs.changed_by > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_webhook_events_provider_id_integration_providers {
+	webhook_events.provider_id > integration_providers.id [ delete: no action, update: no action ]
+}
+
+Ref fk_notifications_user_id_users {
+	notifications.user_id > users.id [ delete: no action, update: no action ]
+}
+
+Ref fk_notifications_customer_id_customers {
+	notifications.customer_id > customers.id [ delete: no action, update: no action ]
+}
