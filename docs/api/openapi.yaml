@@ -675,6 +675,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Customers
+      summary: Create customer address
+      description: Add a new address to an existing customer.
+      operationId: createCustomerAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerAddressRequest'
+      responses:
+        '201':
+          description: Customer address created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCustomerAddressResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to create customer addresses.
+        '404':
+          description: Customer not found or already soft deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 
 components:
   securitySchemes:
@@ -1345,6 +1392,74 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerAddress'
+    CreateCustomerAddressRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - address_line
+      properties:
+        label:
+          type: [string, 'null']
+          maxLength: 100
+          example: Rumah
+        recipient_name:
+          type: [string, 'null']
+          maxLength: 150
+          example: Budi
+        address_line:
+          type: string
+          example: Jl. Merdeka No. 10
+        village:
+          type: [string, 'null']
+          maxLength: 100
+          example: Sukamaju
+        district:
+          type: [string, 'null']
+          maxLength: 100
+          example: Sukajadi
+        city:
+          type: [string, 'null']
+          maxLength: 100
+          example: Bandung
+        province:
+          type: [string, 'null']
+          maxLength: 100
+          example: Jawa Barat
+        postal_code:
+          type: [string, 'null']
+          maxLength: 20
+          example: "40162"
+        latitude:
+          type: [number, 'null']
+          format: double
+          minimum: -90
+          maximum: 90
+          example: -6.895
+        longitude:
+          type: [number, 'null']
+          format: double
+          minimum: -180
+          maximum: 180
+          example: 107.615
+        is_primary:
+          type: boolean
+          default: false
+          example: true
+    CreateCustomerAddressResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer address created successfully.
+        data:
+          $ref: '#/components/schemas/CustomerAddress'
 
 
   responses:
