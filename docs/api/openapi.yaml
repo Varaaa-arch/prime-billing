@@ -497,6 +497,53 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Customers
+      summary: Create customer contact
+      description: Add a new contact to an existing customer.
+      operationId: createCustomerContact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerContactRequest'
+      responses:
+        '201':
+          description: Customer contact created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCustomerContactResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to create customer contacts.
+        '404':
+          description: Customer not found or already soft deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 
 components:
   securitySchemes:
@@ -1070,8 +1117,40 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerContact'
-
-
+    CreateCustomerContactRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - contact_type
+        - contact_value
+      properties:
+        contact_type:
+          type: string
+          maxLength: 30
+          example: whatsapp
+        contact_value:
+          type: string
+          maxLength: 255
+          example: "081234567890"
+        is_primary:
+          type: boolean
+          default: false
+          example: true
+    CreateCustomerContactResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer contact created successfully.
+        data:
+          $ref: '#/components/schemas/CustomerContact'
 
   responses:
 
