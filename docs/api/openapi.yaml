@@ -15,6 +15,8 @@ servers:
 tags:
   - name: Authentication
     description: Login, logout, token refresh, dan autentikasi pengguna.
+  - name: Customers
+    description: Manajemen data pelanggan.
 
 paths:
 
@@ -84,7 +86,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/ValidationError'
-
   /auth/2fa/verify:
     post:
       security: []
@@ -116,7 +117,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/ValidationError'
-
   /auth/refresh:
     post:
       security: []
@@ -153,7 +153,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '422':
           $ref: '#/components/responses/ValidationError'
-
   /auth/logout:
     post:
       tags:
@@ -181,7 +180,6 @@ paths:
                 data: null
         '401':
           $ref: '#/components/responses/Unauthorized'
-
   /auth/me:
     get:
       tags:
@@ -200,7 +198,6 @@ paths:
                 $ref: '#/components/schemas/CurrentUserResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
-
   /customers:
     get:
       tags:
@@ -277,17 +274,66 @@ paths:
           description: User dont have permission to access this resource 
         '422':
           $ref: '#/components/responses/ValidationError'
+    post:
+      tags:
+        - Customers
+      summary: Create a new customer
+      description: |
+        Membuat data customer baru.
+
+        Customer code harus unik.
+        Credit balance secara default bernilai 0.
+        Status secara default bernilai active.
+        Timestamp dikelola oleh backend.
+      operationId: createCustomer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+            example:
+              customer_code: CUS-0002
+              name: PT Example Indonesia
+              customer_type: business
+              identity_no: null
+              tax_no: "01.234.567.8-999.000"
+              email: example@email.com
+              phone: "081234567890"
+              notes: Customer baru
+      responses:
+        '201':
+          description: Customer created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateCustomerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to create customers.
+        '409':
+          description: Customer code already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: Customer code already exists
+                errors: null
+        '422':
+          $ref: '#/components/responses/ValidationError'
 
 components:
-
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-
   schemas:
-
     LoginRequest:
       type: object
       required:
@@ -620,6 +666,52 @@ components:
             $ref: '#/components/schemas/CustomerListItem'
         meta:
           $ref: '#/components/schemas/PaginationMeta'
+    CreateCustomerRequest:
+      type: object
+      required:
+        - customer_code
+        - name
+        - customer_type
+      properties:
+        customer_code:
+          type: string
+          maxLength: 50
+        name:
+          type: string
+          maxLength: 150
+        customer_type:
+          type: string
+          maxLength: 30
+        identity_no:
+          type: [string, 'null']
+          maxLength: 100
+        tax_no:
+          type: [string, 'null']
+          maxLength: 50
+        email:
+          type: [string, 'null']
+          format: email
+          maxLength: 150
+        phone:
+          type: [string, 'null']
+          maxLength: 30
+        notes:
+          type: [string, 'null']
+    CreateCustomerResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/CustomerListItem'
+
 
   responses:
 
