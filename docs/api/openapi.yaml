@@ -372,7 +372,56 @@ paths:
                 success: false
                 message: Customer not found
                 errors: null
+    put:
+      tags:
+        - Customers
+      summary: Update customer
+      description: |
+        Memperbarui informasi profil customer berdasarkan ID.
 
+        Semua field profil yang dapat diedit wajib dikirim.
+        Field nullable dapat dikirim dengan null.
+        Customer code, user_id, partner_id, credit_balance,
+        dan status tidak dapat diubah melalui endpoint ini.
+        Customer yang sudah soft deleted tidak dapat diperbarui.
+      operationId: updateCustomer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerRequest'
+      responses:
+        '200':
+          description: Customer updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateCustomerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to update customers.
+        '404':
+          description: Customer not found or already soft deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    
 components:
   securitySchemes:
     bearerAuth:
@@ -870,6 +919,54 @@ components:
                   type: array
                   items:
                     $ref: '#/components/schemas/CustomerAddress'
+    UpdateCustomerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - customer_type
+        - identity_no
+        - tax_no
+        - email
+        - phone
+        - notes
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        customer_type:
+          type: string
+          maxLength: 30
+        identity_no:
+          type: [string, 'null']
+          maxLength: 100
+        tax_no:
+          type: [string, 'null']
+          maxLength: 50
+        email:
+          type: [string, 'null']
+          format: email
+          maxLength: 150
+        phone:
+          type: [string, 'null']
+          maxLength: 30
+        notes:
+          type: [string, 'null']
+    UpdateCustomerResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/CustomerListItem'
+    
 
 
   responses:
