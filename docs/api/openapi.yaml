@@ -459,6 +459,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /customers/{id}/contacts:
+    get:
+      tags:
+        - Customers
+      summary: Get customer contacts
+      description: |
+        Mengambil seluruh kontak milik customer berdasarkan ID.
+        Jika customer belum memiliki kontak, data akan berupa array kosong.
+        Customer yang sudah soft deleted tidak dapat diakses.
+      operationId: getCustomerContacts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Customer contacts retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerContactsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to view customer contacts.
+        '404':
+          description: Customer not found or already soft deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   securitySchemes:
@@ -1016,6 +1054,22 @@ components:
         message:
           type: string
           example: Customer deleted successfully.
+    CustomerContactsResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerContact'
 
 
 
