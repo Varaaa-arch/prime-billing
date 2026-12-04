@@ -544,6 +544,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /customers/{id}/contacts/{contactId}:
+    put:
+      tags:
+        - Customers
+      summary: Update customer contact
+      description: Update an existing contact belonging to a customer.
+      operationId: updateCustomerContact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: contactId
+          in: path
+          required: true
+          description: ID customer contact.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerContactRequest'
+      responses:
+        '200':
+          description: Customer contact updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateCustomerContactResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to update customer contacts.
+        '404':
+          description: Customer or contact not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   securitySchemes:
@@ -1149,6 +1204,40 @@ components:
         message:
           type: string
           example: Customer contact created successfully.
+        data:
+          $ref: '#/components/schemas/CustomerContact'
+    UpdateCustomerContactRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - contact_type
+        - contact_value
+        - is_primary
+      properties:
+        contact_type:
+          type: string
+          maxLength: 30
+          example: whatsapp
+        contact_value:
+          type: string
+          maxLength: 255
+          example: "081298765432"
+        is_primary:
+          type: boolean
+          example: true
+    UpdateCustomerContactResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer contact updated successfully.
         data:
           $ref: '#/components/schemas/CustomerContact'
 
