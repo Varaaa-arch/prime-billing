@@ -640,6 +640,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /customers/{id}/addresses:
+    get:
+      tags:
+        - Customers
+      summary: Get customer addresses
+      description: Retrieve all addresses belonging to a customer.
+      operationId: getCustomerAddresses
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Customer addresses retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAddressesResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to view customer addresses.
+        '404':
+          description: Customer not found or already soft deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   securitySchemes:
@@ -1293,6 +1328,24 @@ components:
         message:
           type: string
           example: Customer contact deleted successfully.
+    CustomerAddressesResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer addresses retrieved successfully.
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerAddress'
+
 
   responses:
 
