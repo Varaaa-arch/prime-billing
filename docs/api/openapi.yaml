@@ -894,6 +894,43 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           description: User does not have permission to view partners.                
+    post:
+      tags:
+        - Partners
+      summary: Create partner
+      description: Register a new partner.
+      operationId: createPartner
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePartnerRequest'
+      responses:
+        '201':
+          description: Partner created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatePartnerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to create partners.
+        '409':
+          description: Partner code already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 
 components:
@@ -1799,6 +1836,68 @@ components:
             $ref: '#/components/schemas/PartnerListItem'
         meta:
           $ref: '#/components/schemas/PaginationMeta'
+    CreatePartnerRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - partner_code
+        - name
+        - partner_type
+      properties:
+        partner_code:
+          type: string
+          maxLength: 50
+          example: PRT-002
+        name:
+          type: string
+          maxLength: 150
+          example: PT Mitra Telekomunikasi
+        partner_type:
+          type: string
+          enum:
+            - sales_agent
+            - collector
+            - installation_partner
+            - reseller
+          example: installation_partner
+        phone:
+          type: [string, 'null']
+          maxLength: 30
+          example: "081234567890"
+        email:
+          type: [string, 'null']
+          format: email
+          maxLength: 150
+          example: partner@example.com
+        commission_type:
+          type: [string, 'null']
+          enum:
+            - percentage
+            - fixed
+        commission_value:
+          type: number
+          format: double
+          minimum: 0
+          default: 0
+          example: 10.00
+        notes:
+          type: [string, 'null']
+          example: Partner instalasi wilayah Batam.
+    CreatePartnerResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Partner created successfully.
+        data:
+          $ref: '#/components/schemas/PartnerListItem'
 
   responses:
 
