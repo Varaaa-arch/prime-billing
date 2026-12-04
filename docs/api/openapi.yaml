@@ -19,7 +19,6 @@ tags:
     description: Manajemen data pelanggan.
 
 paths:
-
   /auth/login:
     post:
       security: []
@@ -421,7 +420,46 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
-    
+    delete:
+      tags:
+        - Customers
+      summary: Delete customer
+      description: |
+        Menghapus customer secara soft delete berdasarkan ID.
+
+        Data customer tidak dihapus secara permanen.
+        Backend akan mengisi kolom deleted_at dengan waktu penghapusan.
+        Customer yang sudah soft deleted tidak dapat dihapus kembali.
+      operationId: deleteCustomer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Customer deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteCustomerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to delete customers.
+        '404':
+          description: Customer not found or already soft deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -966,7 +1004,19 @@ components:
           type: string
         data:
           $ref: '#/components/schemas/CustomerListItem'
-    
+    DeleteCustomerResponse:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer deleted successfully.
+
 
 
   responses:
