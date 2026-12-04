@@ -721,7 +721,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-
+  /customers/{id}/addresses/{addressId}:
+    put:
+      tags:
+        - Customers
+      summary: Update customer address
+      description: Update an existing address belonging to a customer.
+      operationId: updateCustomerAddress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: addressId
+          in: path
+          required: true
+          description: ID customer address.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerAddressRequest'
+      responses:
+        '200':
+          description: Customer address updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateCustomerAddressResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to update customer addresses.
+        '404':
+          description: Customer or address not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
 components:
   securitySchemes:
@@ -1458,6 +1512,83 @@ components:
         message:
           type: string
           example: Customer address created successfully.
+        data:
+          $ref: '#/components/schemas/CustomerAddress'
+    UpdateCustomerAddressRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - label
+        - recipient_name
+        - address_line
+        - village
+        - district
+        - city
+        - province
+        - postal_code
+        - latitude
+        - longitude
+        - is_primary
+      properties:
+        label:
+          type: [string, 'null']
+          maxLength: 100
+          example: Kantor
+        recipient_name:
+          type: [string, 'null']
+          maxLength: 150
+          example: Budi
+        address_line:
+          type: string
+          example: Jl. Sudirman No. 25
+        village:
+          type: [string, 'null']
+          maxLength: 100
+          example: Karet
+        district:
+          type: [string, 'null']
+          maxLength: 100
+          example: Setiabudi
+        city:
+          type: [string, 'null']
+          maxLength: 100
+          example: Jakarta Selatan
+        province:
+          type: [string, 'null']
+          maxLength: 100
+          example: DKI Jakarta
+        postal_code:
+          type: [string, 'null']
+          maxLength: 20
+          example: "12920"
+        latitude:
+          type: [number, 'null']
+          format: double
+          minimum: -90
+          maximum: 90
+          example: -6.2088
+        longitude:
+          type: [number, 'null']
+          format: double
+          minimum: -180
+          maximum: 180
+          example: 106.8456
+        is_primary:
+          type: boolean
+          example: true
+    UpdateCustomerAddressResponse:
+      type: object
+      required:
+        - success
+        - message
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer address updated successfully.
         data:
           $ref: '#/components/schemas/CustomerAddress'
 
