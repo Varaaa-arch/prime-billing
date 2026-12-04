@@ -543,7 +543,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-
   /customers/{id}/contacts/{contactId}:
     put:
       tags:
@@ -595,6 +594,48 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '422':
           description: Validation error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags:
+        - Customers
+      summary: Delete customer contact
+      description: Permanently delete a contact belonging to a customer.
+      operationId: deleteCustomerContact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID customer.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: contactId
+          in: path
+          required: true
+          description: ID customer contact.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Customer contact deleted successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteCustomerContactResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: User does not have permission to delete customer contacts.
+        '404':
+          description: Customer or contact not found.
           content:
             application/json:
               schema:
@@ -1240,6 +1281,18 @@ components:
           example: Customer contact updated successfully.
         data:
           $ref: '#/components/schemas/CustomerContact'
+    DeleteCustomerContactResponse:
+      type: object
+      required:
+        - success
+        - message
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+          example: Customer contact deleted successfully.
 
   responses:
 
